@@ -3,7 +3,7 @@
 | Field | Nilai |
 |---|---|
 | Tanggal | 2026-08-19 |
-| Status | Selesai (commit menyusul di bawah) |
+| Status | Selesai (committed: c81f9e2) |
 | Rencana | Docs/Phase 1/tasks/02-auth-dashboard-rbac.md (subtask 2.3, 2.4, 2.5, 2.6) |
 
 ## Ringkasan
