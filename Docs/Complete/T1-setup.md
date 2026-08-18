@@ -3,7 +3,7 @@
 | Field | Nilai |
 |---|---|
 | Tanggal | 2026-08-18 |
-| Status | Selesai (code-review + simplify fixes diterapkan, commit menunggu) |
+| Status | Selesai (committed: 22a6d48 di branch main) |
 | Rencana | Docs/Phase 1/tasks/01-setup-nestjs-nextjs.md (subtask 1.4) |
 
 ## Ringkasan
@@ -16,6 +16,13 @@
 - Script `typecheck` (tsc --noEmit) ditambahkan.
 - CI: GitHub Actions (lint, typecheck, build) di .github/workflows/ci.yml.
 - Folder Docs/ + Docs/Complete/ sesuai konvensi.
+
+## Catatan Git History
+
+- Repo awal: `99c8ff8` (README saja, = origin/main). Scaffold create-next-app jadi commit terpisah di branch `master` (riwayat tidak terhubung).
+- T1 di-commit di master (`da43217`), lalu `git merge --allow-unrelated-histories -X theirs` ke `main` (merge `22a6d48`), branch master dihapus. `origin/main` tetap bisa fast-forward saat push.
+- Working tree sempat kacau karena checkout antar branch dengan stash: file scaffold hilang dari disk, tsconfig disk (strict:false, tanpa paths @/*) tidak sama dengan yang di-commit (strict:true + paths). Resolusi: restore dari commit master, verifikasi typecheck+build ulang.
+- Pelajaran: jangan checkout antar branch dengan uncommitted changes + dev server jalan; commit dulu atau pakai `git stash -u`.
 
 ## Catatan Next.js 16 (breaking changes)
 
