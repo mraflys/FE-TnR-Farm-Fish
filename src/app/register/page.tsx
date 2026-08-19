@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import FormField from "@/components/form-field";
+import GoogleLoginButton from "@/components/google-login-button";
 
 // Registrasi manual. Setelah berhasil langsung diarahkan ke halaman login
 // (registrasi tidak auto-login; admin/user biasa role USER).
@@ -106,6 +107,10 @@ export default function RegisterPage() {
             {submitting ? "Memproses..." : "Daftar"}
           </button>
         </form>
+
+        {/* Google = daftar + langsung masuk (akun dibuat otomatis di BE saat
+            login Google pertama kali) */}
+        <GoogleLoginButton label="Daftar dengan Google" />
 
         <p className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
           Sudah punya akun?{" "}

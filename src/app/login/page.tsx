@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { apiFetch, errorMessage } from "@/lib/api-client";
 import FormField from "@/components/form-field";
+import GoogleLoginButton from "@/components/google-login-button";
 
 // Halaman login: email+password (POST /auth/login -> cookie httpOnly diatur
 // BE) atau Google OAuth (navigasi penuh, bukan fetch, agar Set-Cookie
@@ -31,10 +32,6 @@ function LoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  // Tombol Google hanya muncul bila env diaktifkan (butuh credential OAuth
-  // terdaftar di BE; jangan pajang tombol mati di production).
-  const googleEnabled = process.env.NEXT_PUBLIC_GOOGLE_ENABLED === "true";
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -103,22 +100,7 @@ function LoginForm() {
           </button>
         </form>
 
-        {googleEnabled ? (
-          <>
-            <div className="my-5 flex items-center gap-3 text-xs text-zinc-400">
-              <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-              atau
-              <span className="h-px flex-1 bg-zinc-200 dark:bg-zinc-800" />
-            </div>
-
-            <a
-              href="/api/auth/google"
-              className="block rounded-lg border border-zinc-300 px-4 py-2 text-center text-sm font-medium transition-colors hover:border-zinc-500 dark:border-zinc-700 dark:hover:border-zinc-400"
-            >
-              Masuk dengan Google
-            </a>
-          </>
-        ) : null}
+        <GoogleLoginButton />
 
         <p className="mt-6 text-center text-sm text-zinc-600 dark:text-zinc-400">
           Belum punya akun?{" "}
