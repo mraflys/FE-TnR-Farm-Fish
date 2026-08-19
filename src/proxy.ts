@@ -1,16 +1,24 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { canManageUsers, type AuthUser } from "@/lib/auth";
+import { hasPageAccess, type AuthUser } from "@/lib/auth";
 import { unwrapEnvelope } from "@/lib/api-client";
 import { BACKEND_URL } from "@/lib/constants";
 
 // Guard route dashboard (pengganti middleware, Next 16).
 // Optimistic check: tanya BE /auth/me dengan cookie diteruskan apa adanya.
-// Bukan otorisasi utama - source of truth tetap RolesGuard di BE.
+// Bukan otorisasi utama - source of truth tetap guard RBAC di BE.
+
+// Path admin -> page key (mirror katalog page BE: src/rbac/page-catalog.ts).
+// Halaman admin baru WAJIB didaftarkan di sini dulu; path admin tanpa key
+// di-tolak (fail-closed).
+const ADMIN_PAGE_KEYS: Record<string, string> = {
+  "/dashboard/admin/users": "admin.users",
+  "/dashboard/admin/roles": "admin.roles",
+};
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isAdminArea = pathname.startsWith("/dashboard/admin");
+  const adminPageKey = ADMIN_PAGE_KEYS[pathname];
 
   let res: Response;
   try {
@@ -31,17 +39,17 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (isAdminArea && res.ok) {
+  if (adminPageKey && res.ok) {
     try {
-      const role = unwrapEnvelope<AuthUser>(await res.json()).role;
-      // Kebijakan role satu sumber: canManageUsers() (dipakai juga oleh
-      // sidebar/halaman admin) - jangan duplikasi literal role di sini.
-      if (!canManageUsers(role)) {
+      const user = unwrapEnvelope<AuthUser>(await res.json());
+      // Kebijakan akses satu sumber: hasPageAccess() (dipakai juga sidebar dan
+      // halaman admin) - jangan duplikasi logika page key di sini.
+      if (!hasPageAccess(user, adminPageKey)) {
         return NextResponse.redirect(new URL("/dashboard", request.url));
       }
     } catch {
       // Respons tidak dapat diparsing / kontrak envelope menyimpang:
-      // lanjutkan render - RolesGuard di BE tetap otoritas akhir
+      // lanjutkan render - guard RBAC di BE tetap otoritas akhir
       // (optimistic check, bukan source of truth).
       return NextResponse.next();
     }

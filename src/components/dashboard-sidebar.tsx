@@ -4,13 +4,14 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { apiFetch, errorMessage } from "@/lib/api-client";
-import { canManageUsers } from "@/lib/auth";
+import { hasPageAccess } from "@/lib/auth";
 import { useAuthUser } from "@/lib/auth-context";
 
-// Sidebar dashboard: menu dikelompokkan by role (lihat canManageUsers).
-// Logout memanggil BE (revoke refresh token) lalu kembali ke login; bila
-// panggilan gagal ditampilkan peringatan - menelan error = logout palsu
-// (sesi server masih hidup).
+// Sidebar dashboard: menu dikelompokkan by permission page (RBAC dinamis T5,
+// lihat hasPageAccess) - menu admin muncul hanya bila user punya permission
+// halaman itu. Logout memanggil BE (revoke refresh token) lalu kembali ke
+// login; bila panggilan gagal ditampilkan peringatan - menelan error =
+// logout palsu (sesi server masih hidup).
 export default function DashboardSidebar() {
   const router = useRouter();
   const pathname = usePathname();
@@ -39,7 +40,10 @@ export default function DashboardSidebar() {
         : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
     }`;
 
-  const adminMenu = user && canManageUsers(user.role);
+  // Menu admin per permission page (bukan role) - konsisten dengan proxy dan
+  // halaman admin (satu sumber: hasPageAccess).
+  const canUsers = hasPageAccess(user, "admin.users");
+  const canRoles = hasPageAccess(user, "admin.roles");
 
   return (
     <aside className="flex w-60 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-950">
@@ -62,7 +66,7 @@ export default function DashboardSidebar() {
         >
           Profil
         </Link>
-        {adminMenu ? (
+        {canUsers ? (
           <Link
             href="/dashboard/admin/users"
             aria-current={
@@ -71,6 +75,17 @@ export default function DashboardSidebar() {
             className={linkClass("/dashboard/admin/users")}
           >
             Kelola User
+          </Link>
+        ) : null}
+        {canRoles ? (
+          <Link
+            href="/dashboard/admin/roles"
+            aria-current={
+              pathname === "/dashboard/admin/roles" ? "page" : undefined
+            }
+            className={linkClass("/dashboard/admin/roles")}
+          >
+            Kelola Role
           </Link>
         ) : null}
       </nav>
